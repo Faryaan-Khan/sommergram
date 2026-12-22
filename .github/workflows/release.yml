@@ -1,0 +1,42 @@
+# Push a tag such as v0.2.0 to publish a release with that section of CHANGELOG.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Read the notes for this version
+        run: |
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          awk -v v="${TAG#v}" '/^## /{on=index($0,"## [" v "]")==1; next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+      - name: Make the downloads
+        run: |
+          node skills/project-report/scripts/report.mjs build examples/lost-and-found
+          cp examples/lost-and-found/build/report.docx "sommergram-sample-report.docx"
+          (cd skills && zip -qr "../sommergram-skill-$TAG.zip" project-report)
+      - name: Publish
+        run: gh release create "$TAG" --title "Sommergram $TAG" --notes-file notes.md --verify-tag sommergram-sample-report.docx "sommergram-skill-$TAG.zip"

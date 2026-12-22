@@ -118,3 +118,9 @@ test('the MCP server creates, edits, draws and builds, and stays inside the repo
   assert.equal(out[5].result.content[1].mimeType, 'image/png');
   assert.ok(existsSync(join(home, 'r', 'build', 'report-draft.docx')));
 });
+
+test('every manifest carries the same name and version', () => {
+  const read = (f) => JSON.parse(readFileSync(f, 'utf8')), { name, version } = read('package.json');
+  for (const f of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'gemini-extension.json']) assert.deepEqual([f, read(f).name, read(f).version], [f, name, version]);
+  assert.equal(read('.claude-plugin/marketplace.json').plugins[0].name, name);
+});
