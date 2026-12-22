@@ -1,0 +1,33 @@
+name: Something is wrong
+description: A crash, a wrong diagram, a bad page or a check that is mistaken.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Add a screenshot if it is about a diagram or a page.
+    validations: { required: true }
+  - type: textarea
+    id: model
+    attributes:
+      label: The part of model.json or the chapter that shows it
+      description: Remove names, student numbers and anything else private.
+      render: json
+  - type: textarea
+    id: output
+    attributes:
+      label: The message it printed
+      render: text
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Which assistant?
+      options: [Claude Code, Claude Desktop, Codex, Gemini CLI, Cursor, GitHub Copilot, Other, None (I ran the tool myself)]
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Computer and Node.js version
+      placeholder: Windows 11, Node 22.24 (run "node --version")
+    validations: { required: true }

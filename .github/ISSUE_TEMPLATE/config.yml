@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Faryaan-Khan/sommergram/security/advisories/new
+    about: Please keep security problems private until they are fixed.

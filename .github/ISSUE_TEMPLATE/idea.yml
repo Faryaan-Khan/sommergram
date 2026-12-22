@@ -1,0 +1,19 @@
+name: Suggest something
+description: A diagram, a check, a chapter or support for another assistant.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the need before the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: input
+    id: source
+    attributes:
+      label: Is there a book, standard or guide behind it?
+      placeholder: Sommerville, 10th ed., chapter 5

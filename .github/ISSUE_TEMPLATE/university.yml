@@ -1,0 +1,15 @@
+name: My university wants it differently
+description: Required chapters, layout or citation style that Sommergram does not produce.
+labels: [report format]
+body:
+  - type: input
+    id: course
+    attributes:
+      label: University and course
+      placeholder: Leave this out if you prefer
+  - type: textarea
+    id: rules
+    attributes:
+      label: What does it require?
+      description: Describe chapters, fonts, margins, spacing, numbering and citations. Link to a public guide if there is one. Do not attach documents you are not allowed to share.
+    validations: { required: true }
