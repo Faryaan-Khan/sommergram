@@ -1,0 +1,29 @@
+{
+  "name": "sommergram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Builds university software engineering project reports: requirements, UML diagrams, traceability and a finished Word document.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "bundle": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "@viz-js/viz": "3.32.0",
+    "docx": "9.19.0",
+    "esbuild": "0.28.2",
+    "jszip": "^3.10.1"
+  },
+  "bin": {
+    "sommergram": "skills/project-report/scripts/report.mjs"
+  },
+  "repository": "github:Faryaan-Khan/sommergram",
+  "files": [
+    "skills"
+  ]
+}

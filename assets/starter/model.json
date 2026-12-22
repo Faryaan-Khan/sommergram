@@ -1,0 +1,18 @@
+{
+  "meta": { "title": "", "subtitle": "", "system": "", "authors": [], "institution": "", "department": "", "degree": "", "module": "", "supervisor": "", "date": "" },
+  "style": { "font": "Times New Roman", "size": 12, "lineSpacing": 1.5, "margins": { "top": 2.54, "bottom": 2.54, "left": 2.54, "right": 2.54 }, "numberedHeadings": true, "justify": false, "citations": "ieee" },
+  "glossary": [],
+  "stakeholders": [],
+  "actors": [],
+  "requirements": { "functional": [], "nonFunctional": [] },
+  "useCases": [],
+  "classes": [],
+  "classRelations": [],
+  "tables": [],
+  "activities": [],
+  "sequences": [],
+  "architecture": { "title": "System architecture", "components": [], "links": [] },
+  "views": [],
+  "tests": [],
+  "references": []
+}

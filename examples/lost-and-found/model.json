@@ -1,0 +1,1529 @@
+{
+  "meta": {
+    "title": "Campus Lost and Found System",
+    "subtitle": "Requirements and design report",
+    "system": "Campus Lost and Found",
+    "authors": [
+      {
+        "name": "Sample Student",
+        "id": "00000000"
+      }
+    ],
+    "institution": "Example University",
+    "department": "Department of Computer Science",
+    "degree": "BSc (Hons) Software Engineering",
+    "module": "Software Engineering Project",
+    "supervisor": "Sample Supervisor",
+    "date": "December 2026"
+  },
+  "style": {
+    "font": "Times New Roman",
+    "size": 12,
+    "lineSpacing": 1.5,
+    "citations": "ieee"
+  },
+  "glossary": [
+    {
+      "term": "Claim",
+      "definition": "A request by a member to be recognised as the owner of a found item."
+    },
+    {
+      "term": "Found item",
+      "definition": "An object handed to the security office and recorded in the system."
+    },
+    {
+      "term": "Lost report",
+      "definition": "A member's description of something they have lost."
+    },
+    {
+      "term": "Match",
+      "definition": "A found item that shares a category with a lost report and was found on or after the date of loss."
+    },
+    {
+      "term": "Proof",
+      "definition": "A detail that only the owner is likely to know, such as an engraving or a lock-screen picture."
+    }
+  ],
+  "stakeholders": [
+    {
+      "name": "Students and staff",
+      "interest": "Want to know whether a lost item has been handed in without visiting the office."
+    },
+    {
+      "name": "Security office",
+      "interest": "Stores items, checks ownership and must be able to show who collected what."
+    },
+    {
+      "name": "IT services",
+      "interest": "Runs the system and provides the university sign-in service."
+    },
+    {
+      "name": "Data protection officer",
+      "interest": "Needs personal data to be limited, protected and deleted on time."
+    }
+  ],
+  "actors": [
+    {
+      "name": "Member",
+      "kind": "primary",
+      "description": "A student or employee with a university account."
+    },
+    {
+      "name": "Security Officer",
+      "kind": "primary",
+      "description": "Records found items and decides claims."
+    },
+    {
+      "name": "University Sign-in",
+      "kind": "system",
+      "description": "The existing service that confirms a person's identity."
+    },
+    {
+      "name": "Email Service",
+      "kind": "system",
+      "description": "Delivers messages to members."
+    }
+  ],
+  "requirements": {
+    "functional": [
+      {
+        "id": "FR-01",
+        "title": "Sign in",
+        "statement": "The system shall let a person sign in only through the university sign-in service.",
+        "priority": "Must",
+        "source": "IT services",
+        "acceptance": "A person without a university account cannot reach any page except the sign-in page."
+      },
+      {
+        "id": "FR-02",
+        "title": "Report a lost item",
+        "statement": "The system shall let a member submit a lost report containing a category, a description, a place and a date.",
+        "priority": "Must",
+        "source": "Students and staff",
+        "acceptance": "A complete report is saved with a reference number; an incomplete one is refused and names the missing field."
+      },
+      {
+        "id": "FR-03",
+        "title": "Record a found item",
+        "statement": "The system shall let a security officer record a found item with a category, a description, a place, a date, a storage location and a photo.",
+        "priority": "Must",
+        "source": "Security office",
+        "acceptance": "The new item appears in search results without its storage location or proof detail."
+      },
+      {
+        "id": "FR-04",
+        "title": "Search found items",
+        "statement": "The system shall let a member filter found items by category, place and date range.",
+        "priority": "Must",
+        "source": "Students and staff",
+        "acceptance": "Only items meeting every chosen filter are listed."
+      },
+      {
+        "id": "FR-05",
+        "title": "Notify about matches",
+        "statement": "The system shall email a member when a newly recorded found item matches one of their open lost reports.",
+        "priority": "Should",
+        "source": "Students and staff",
+        "acceptance": "One email is sent for each matching report, and none for closed reports."
+      },
+      {
+        "id": "FR-06",
+        "title": "Claim an item",
+        "statement": "The system shall let a member claim an unclaimed found item by describing a proof of ownership.",
+        "priority": "Must",
+        "source": "Students and staff",
+        "acceptance": "The claim is stored as pending and the item is shown as under claim."
+      },
+      {
+        "id": "FR-07",
+        "title": "Decide a claim",
+        "statement": "The system shall let a security officer approve or reject a pending claim with a written reason.",
+        "priority": "Must",
+        "source": "Security office",
+        "acceptance": "The decision, the reason, the officer and the time are stored and the member is emailed."
+      },
+      {
+        "id": "FR-08",
+        "title": "Record collection",
+        "statement": "The system shall let a security officer record that an approved item has been collected.",
+        "priority": "Must",
+        "source": "Security office",
+        "acceptance": "The item leaves the search results and its collection time is stored."
+      }
+    ],
+    "nonFunctional": [
+      {
+        "id": "NFR-01",
+        "category": "Performance efficiency",
+        "statement": "The system shall return search results within the stated time when 200 members are active.",
+        "metric": "95th percentile response time",
+        "target": "2 seconds or less",
+        "verification": "Load test with 200 simulated members",
+        "priority": "Must"
+      },
+      {
+        "id": "NFR-02",
+        "category": "Security",
+        "statement": "The system shall refuse every officer function to accounts without the officer role.",
+        "metric": "Officer functions reachable by a member account",
+        "target": "0",
+        "verification": "Automated access test of every officer route",
+        "priority": "Must"
+      },
+      {
+        "id": "NFR-03",
+        "category": "Interaction capability",
+        "statement": "The system shall meet the WCAG 2.2 level AA success criteria on every page.",
+        "metric": "Level AA failures",
+        "target": "0",
+        "verification": "Automated scan and manual keyboard check",
+        "priority": "Must"
+      },
+      {
+        "id": "NFR-04",
+        "category": "Reliability",
+        "statement": "The system shall be available during security office opening hours.",
+        "metric": "Monthly availability, 08:00 to 20:00",
+        "target": "99.5% or more",
+        "verification": "Uptime monitoring over one month",
+        "priority": "Should"
+      },
+      {
+        "id": "NFR-05",
+        "category": "Privacy (legal)",
+        "statement": "The system shall delete the personal data in a report or claim after the case closes.",
+        "metric": "Longest time kept after closure",
+        "target": "90 days",
+        "verification": "Scheduled-job test with a shifted clock",
+        "priority": "Must"
+      }
+    ]
+  },
+  "useCases": [
+    {
+      "id": "UC-01",
+      "name": "Sign in",
+      "actors": [
+        "University Sign-in"
+      ],
+      "requirements": [
+        "FR-01"
+      ],
+      "trigger": "A person opens the system without an active session.",
+      "precondition": "The person has a university account.",
+      "main": [
+        "The system sends the person to the university sign-in service.",
+        "The service confirms who the person is.",
+        "The system opens a session with the role held for that person."
+      ],
+      "alternatives": [
+        {
+          "at": 2,
+          "when": "The service does not confirm the person",
+          "steps": [
+            "The system shows that sign-in failed and opens no session."
+          ]
+        }
+      ],
+      "postcondition": "The person has a session as a member or an officer."
+    },
+    {
+      "id": "UC-02",
+      "name": "Report lost item",
+      "actors": [
+        "Member"
+      ],
+      "requirements": [
+        "FR-02"
+      ],
+      "trigger": "A member has lost something.",
+      "precondition": "The member is signed in.",
+      "main": [
+        "The member chooses to report a lost item.",
+        "The system asks for a category, description, place and date.",
+        "The member enters the details.",
+        "The system checks and saves the report.",
+        "The system shows a reference number."
+      ],
+      "alternatives": [
+        {
+          "at": 4,
+          "when": "A required detail is missing",
+          "steps": [
+            "The system names the missing field and keeps what was entered.",
+            "The member completes it and the scenario continues at step 4."
+          ]
+        }
+      ],
+      "postcondition": "An open lost report exists.",
+      "includes": [
+        "UC-01"
+      ]
+    },
+    {
+      "id": "UC-03",
+      "name": "Search found items",
+      "actors": [
+        "Member"
+      ],
+      "requirements": [
+        "FR-04"
+      ],
+      "trigger": "A member wants to know whether an item was handed in.",
+      "precondition": "The member is signed in.",
+      "main": [
+        "The member chooses filters.",
+        "The system lists the unclaimed items that meet every filter.",
+        "The member opens an item.",
+        "The system shows its details without the storage location or proof."
+      ],
+      "alternatives": [
+        {
+          "at": 2,
+          "when": "No item meets the filters",
+          "steps": [
+            "The system says so and offers to start a lost report."
+          ]
+        }
+      ],
+      "postcondition": "No stored data has changed.",
+      "includes": [
+        "UC-01"
+      ]
+    },
+    {
+      "id": "UC-04",
+      "name": "Claim item",
+      "actors": [
+        "Member"
+      ],
+      "requirements": [
+        "FR-06"
+      ],
+      "trigger": "A member recognises an item in the search results.",
+      "precondition": "The member is signed in and the item is unclaimed.",
+      "main": [
+        "The member chooses to claim the item.",
+        "The system asks for a proof of ownership.",
+        "The member describes the proof.",
+        "The system confirms that the item is still unclaimed.",
+        "The system stores the claim as pending and marks the item as under claim."
+      ],
+      "alternatives": [
+        {
+          "at": 4,
+          "when": "Someone else has claimed the item in the meantime",
+          "steps": [
+            "The system says that the item is under claim and stores nothing."
+          ]
+        }
+      ],
+      "postcondition": "A pending claim exists for the item.",
+      "includes": [
+        "UC-01"
+      ]
+    },
+    {
+      "id": "UC-05",
+      "name": "Record found item",
+      "actors": [
+        "Security Officer",
+        "Email Service"
+      ],
+      "requirements": [
+        "FR-03",
+        "FR-05"
+      ],
+      "trigger": "An item is handed in at the security office.",
+      "precondition": "The officer is signed in.",
+      "main": [
+        "The officer enters the item's details, storage location and photo.",
+        "The system saves the item as unclaimed.",
+        "The system looks for open lost reports that match.",
+        "The system emails the owner of each matching report."
+      ],
+      "alternatives": [
+        {
+          "at": 1,
+          "when": "The photo is not an accepted type or size",
+          "steps": [
+            "The system refuses the photo and keeps the other details."
+          ]
+        },
+        {
+          "at": 4,
+          "when": "The email service does not respond",
+          "steps": [
+            "The system keeps the message and tries again later."
+          ]
+        }
+      ],
+      "postcondition": "The item can be found by members.",
+      "includes": [
+        "UC-01"
+      ]
+    },
+    {
+      "id": "UC-06",
+      "name": "Decide claim",
+      "actors": [
+        "Security Officer",
+        "Email Service"
+      ],
+      "requirements": [
+        "FR-07"
+      ],
+      "trigger": "A pending claim is waiting.",
+      "precondition": "The officer is signed in.",
+      "main": [
+        "The officer opens a pending claim.",
+        "The system shows the member's proof beside the recorded details.",
+        "The officer approves the claim and gives a reason.",
+        "The system stores the decision and emails the member."
+      ],
+      "alternatives": [
+        {
+          "at": 3,
+          "when": "The proof does not agree with the item",
+          "steps": [
+            "The officer rejects the claim and gives a reason.",
+            "The system makes the item unclaimed again and emails the member."
+          ]
+        }
+      ],
+      "postcondition": "The claim is approved or rejected, with a reason.",
+      "includes": [
+        "UC-01"
+      ]
+    },
+    {
+      "id": "UC-07",
+      "name": "Record collection",
+      "actors": [
+        "Security Officer"
+      ],
+      "requirements": [
+        "FR-08"
+      ],
+      "trigger": "A member arrives to collect an approved item.",
+      "precondition": "The claim is approved.",
+      "main": [
+        "The officer checks the member's university card.",
+        "The officer records the collection.",
+        "The system stores the time and closes the case."
+      ],
+      "alternatives": [
+        {
+          "at": 1,
+          "when": "The card does not belong to the claimant",
+          "steps": [
+            "The officer keeps the item and the claim stays approved."
+          ]
+        }
+      ],
+      "postcondition": "The item is collected and no longer listed.",
+      "includes": [
+        "UC-01"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "name": "User",
+      "stereotype": "entity",
+      "table": "user_account",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "email",
+          "type": "String"
+        },
+        {
+          "name": "role",
+          "type": "Role"
+        }
+      ],
+      "operations": [
+        {
+          "name": "isOfficer",
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "LostReport",
+      "stereotype": "entity",
+      "table": "lost_report",
+      "attributes": [
+        {
+          "name": "reference",
+          "type": "int"
+        },
+        {
+          "name": "category",
+          "type": "Category"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "place",
+          "type": "String"
+        },
+        {
+          "name": "lostOn",
+          "type": "Date"
+        },
+        {
+          "name": "status",
+          "type": "ReportStatus"
+        }
+      ],
+      "operations": [
+        {
+          "name": "matches",
+          "params": "item: FoundItem",
+          "returns": "boolean"
+        },
+        {
+          "name": "close",
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "name": "FoundItem",
+      "stereotype": "entity",
+      "table": "found_item",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "category",
+          "type": "Category"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "place",
+          "type": "String"
+        },
+        {
+          "name": "foundOn",
+          "type": "Date"
+        },
+        {
+          "name": "storage",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "ItemStatus"
+        }
+      ],
+      "operations": [
+        {
+          "name": "reserve",
+          "returns": "boolean"
+        },
+        {
+          "name": "release",
+          "returns": "void"
+        },
+        {
+          "name": "markCollected",
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "name": "Claim",
+      "stereotype": "entity",
+      "table": "claim",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "proof",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "ClaimStatus"
+        },
+        {
+          "name": "reason",
+          "type": "String"
+        },
+        {
+          "name": "decidedAt",
+          "type": "DateTime"
+        }
+      ],
+      "operations": [
+        {
+          "name": "approve",
+          "params": "reason: String",
+          "returns": "void"
+        },
+        {
+          "name": "reject",
+          "params": "reason: String",
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "name": "ClaimService",
+      "stereotype": "control",
+      "attributes": [],
+      "operations": [
+        {
+          "name": "submitClaim",
+          "params": "itemId, proof",
+          "returns": "Claim"
+        },
+        {
+          "name": "decide",
+          "params": "claimId, approved, reason",
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "name": "MatchService",
+      "stereotype": "control",
+      "attributes": [],
+      "operations": [
+        {
+          "name": "findMatches",
+          "params": "item: FoundItem",
+          "returns": "List<LostReport>"
+        }
+      ]
+    },
+    {
+      "name": "Notifier",
+      "stereotype": "boundary",
+      "attributes": [],
+      "operations": [
+        {
+          "name": "send",
+          "params": "to: User, text",
+          "returns": "void"
+        }
+      ]
+    }
+  ],
+  "classRelations": [
+    {
+      "from": "User",
+      "to": "LostReport",
+      "type": "association",
+      "fromMultiplicity": "1",
+      "toMultiplicity": "0..*",
+      "label": "submits"
+    },
+    {
+      "from": "User",
+      "to": "Claim",
+      "type": "association",
+      "fromMultiplicity": "1",
+      "toMultiplicity": "0..*",
+      "label": "makes"
+    },
+    {
+      "from": "FoundItem",
+      "to": "Claim",
+      "type": "composition",
+      "fromMultiplicity": "1",
+      "toMultiplicity": "0..*",
+      "label": "receives"
+    },
+    {
+      "from": "ClaimService",
+      "to": "Claim",
+      "type": "dependency"
+    },
+    {
+      "from": "ClaimService",
+      "to": "FoundItem",
+      "type": "dependency"
+    },
+    {
+      "from": "ClaimService",
+      "to": "Notifier",
+      "type": "dependency"
+    },
+    {
+      "from": "MatchService",
+      "to": "LostReport",
+      "type": "dependency"
+    },
+    {
+      "from": "MatchService",
+      "to": "Notifier",
+      "type": "dependency"
+    }
+  ],
+  "tables": [
+    {
+      "name": "user_account",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "description": "Internal number"
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(254)",
+          "unique": true,
+          "description": "University address"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "description": "Name from the sign-in service"
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(10)",
+          "description": "member or officer"
+        }
+      ]
+    },
+    {
+      "name": "lost_report",
+      "columns": [
+        {
+          "name": "reference",
+          "type": "INT",
+          "pk": true,
+          "description": "Number shown to the member"
+        },
+        {
+          "name": "user_id",
+          "type": "INT",
+          "fk": "user_account.id",
+          "description": "Who lost the item"
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(30)",
+          "description": "For example phone, bag or keys"
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR(500)",
+          "description": "The member's own words"
+        },
+        {
+          "name": "place",
+          "type": "VARCHAR(80)",
+          "description": "Building or area"
+        },
+        {
+          "name": "lost_on",
+          "type": "DATE",
+          "description": "Day of loss"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(10)",
+          "description": "open or closed"
+        },
+        {
+          "name": "closed_at",
+          "type": "DATETIME",
+          "null": true,
+          "description": "Starts the 90-day deletion period"
+        }
+      ]
+    },
+    {
+      "name": "found_item",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "description": "Number on the item's label"
+        },
+        {
+          "name": "recorded_by",
+          "type": "INT",
+          "fk": "user_account.id",
+          "description": "Officer who recorded it"
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(30)",
+          "description": "Same list as lost_report"
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR(500)",
+          "description": "Shown to members"
+        },
+        {
+          "name": "proof_detail",
+          "type": "VARCHAR(500)",
+          "null": true,
+          "description": "Shown to officers only"
+        },
+        {
+          "name": "place",
+          "type": "VARCHAR(80)",
+          "description": "Where it was found"
+        },
+        {
+          "name": "found_on",
+          "type": "DATE",
+          "description": "Day it was found"
+        },
+        {
+          "name": "storage",
+          "type": "VARCHAR(40)",
+          "description": "Shelf or safe; officers only"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(12)",
+          "description": "unclaimed, reserved or collected"
+        },
+        {
+          "name": "photo_path",
+          "type": "VARCHAR(200)",
+          "null": true,
+          "description": "Location of the photo"
+        },
+        {
+          "name": "collected_at",
+          "type": "DATETIME",
+          "null": true,
+          "description": "Set when handed over"
+        }
+      ]
+    },
+    {
+      "name": "claim",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "description": "Internal number"
+        },
+        {
+          "name": "item_id",
+          "type": "INT",
+          "fk": "found_item.id",
+          "description": "Item being claimed"
+        },
+        {
+          "name": "claimant_id",
+          "type": "INT",
+          "fk": "user_account.id",
+          "description": "Member making the claim"
+        },
+        {
+          "name": "decided_by",
+          "type": "INT",
+          "fk": "user_account.id",
+          "null": true,
+          "description": "Officer, once decided"
+        },
+        {
+          "name": "proof",
+          "type": "VARCHAR(500)",
+          "description": "The member's evidence"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(10)",
+          "description": "pending, approved or rejected"
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR(300)",
+          "null": true,
+          "description": "Required once decided"
+        },
+        {
+          "name": "decided_at",
+          "type": "DATETIME",
+          "null": true,
+          "description": "Time of the decision"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "AD-01",
+      "title": "Activity diagram for returning a found item",
+      "useCase": "UC-06",
+      "nodes": [
+        {
+          "id": "s",
+          "type": "start",
+          "lane": "Member"
+        },
+        {
+          "id": "claim",
+          "type": "action",
+          "text": "Claim item and describe proof",
+          "lane": "Member"
+        },
+        {
+          "id": "store",
+          "type": "action",
+          "text": "Store pending claim and reserve item",
+          "lane": "System"
+        },
+        {
+          "id": "review",
+          "type": "action",
+          "text": "Compare proof with recorded details",
+          "lane": "Security Officer"
+        },
+        {
+          "id": "ok",
+          "type": "decision",
+          "text": "Proof agrees?",
+          "lane": "Security Officer"
+        },
+        {
+          "id": "release",
+          "type": "action",
+          "text": "Reject claim and release item",
+          "lane": "System"
+        },
+        {
+          "id": "told",
+          "type": "action",
+          "text": "Read reason for rejection",
+          "lane": "Member"
+        },
+        {
+          "id": "e1",
+          "type": "end",
+          "lane": "Member"
+        },
+        {
+          "id": "approve",
+          "type": "action",
+          "text": "Approve claim and email member",
+          "lane": "System"
+        },
+        {
+          "id": "bring",
+          "type": "action",
+          "text": "Bring university card to the office",
+          "lane": "Member"
+        },
+        {
+          "id": "hand",
+          "type": "action",
+          "text": "Check card and record collection",
+          "lane": "Security Officer"
+        },
+        {
+          "id": "e2",
+          "type": "end",
+          "lane": "Security Officer"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s",
+          "to": "claim"
+        },
+        {
+          "from": "claim",
+          "to": "store"
+        },
+        {
+          "from": "store",
+          "to": "review"
+        },
+        {
+          "from": "review",
+          "to": "ok"
+        },
+        {
+          "from": "ok",
+          "to": "release",
+          "guard": "no"
+        },
+        {
+          "from": "release",
+          "to": "told"
+        },
+        {
+          "from": "told",
+          "to": "e1"
+        },
+        {
+          "from": "ok",
+          "to": "approve",
+          "guard": "yes"
+        },
+        {
+          "from": "approve",
+          "to": "bring"
+        },
+        {
+          "from": "bring",
+          "to": "hand"
+        },
+        {
+          "from": "hand",
+          "to": "e2"
+        }
+      ]
+    }
+  ],
+  "sequences": [
+    {
+      "id": "SD-01",
+      "title": "Sequence diagram for claiming an item",
+      "useCase": "UC-04",
+      "participants": [
+        {
+          "name": "Member",
+          "kind": "actor"
+        },
+        {
+          "name": "Web Application"
+        },
+        {
+          "name": "ClaimService",
+          "kind": "control"
+        },
+        {
+          "name": "FoundItem",
+          "kind": "entity"
+        },
+        {
+          "name": "Claim",
+          "kind": "entity"
+        }
+      ],
+      "messages": [
+        {
+          "from": "Member",
+          "to": "Web Application",
+          "text": "describe proof and submit"
+        },
+        {
+          "from": "Web Application",
+          "to": "ClaimService",
+          "text": "submitClaim(itemId, proof)"
+        },
+        {
+          "from": "ClaimService",
+          "to": "FoundItem",
+          "text": "reserve()"
+        },
+        {
+          "fragment": "alt",
+          "branches": [
+            {
+              "guard": "item was unclaimed",
+              "messages": [
+                {
+                  "from": "FoundItem",
+                  "to": "ClaimService",
+                  "text": "true",
+                  "type": "return"
+                },
+                {
+                  "from": "ClaimService",
+                  "to": "Claim",
+                  "text": "create pending claim"
+                },
+                {
+                  "from": "Claim",
+                  "to": "ClaimService",
+                  "text": "claim",
+                  "type": "return"
+                },
+                {
+                  "from": "ClaimService",
+                  "to": "Web Application",
+                  "text": "claim",
+                  "type": "return"
+                },
+                {
+                  "from": "Web Application",
+                  "to": "Member",
+                  "text": "show claim as pending",
+                  "type": "return"
+                }
+              ]
+            },
+            {
+              "guard": "already under claim",
+              "messages": [
+                {
+                  "from": "FoundItem",
+                  "to": "ClaimService",
+                  "text": "false",
+                  "type": "return"
+                },
+                {
+                  "from": "ClaimService",
+                  "to": "Web Application",
+                  "text": "refused",
+                  "type": "return"
+                },
+                {
+                  "from": "Web Application",
+                  "to": "Member",
+                  "text": "say item is under claim",
+                  "type": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SD-02",
+      "title": "Sequence diagram for recording a found item",
+      "useCase": "UC-05",
+      "participants": [
+        {
+          "name": "Security Officer",
+          "kind": "actor"
+        },
+        {
+          "name": "Web Application"
+        },
+        {
+          "name": "Database",
+          "kind": "database"
+        },
+        {
+          "name": "MatchService",
+          "kind": "control"
+        },
+        {
+          "name": "Notifier",
+          "kind": "boundary"
+        }
+      ],
+      "messages": [
+        {
+          "from": "Security Officer",
+          "to": "Web Application",
+          "text": "enter item details"
+        },
+        {
+          "from": "Web Application",
+          "to": "Web Application",
+          "text": "check photo type and size"
+        },
+        {
+          "from": "Web Application",
+          "to": "Database",
+          "text": "save item as unclaimed"
+        },
+        {
+          "from": "Database",
+          "to": "Web Application",
+          "text": "item number",
+          "type": "return"
+        },
+        {
+          "from": "Web Application",
+          "to": "Security Officer",
+          "text": "show item number",
+          "type": "return"
+        },
+        {
+          "from": "Web Application",
+          "to": "MatchService",
+          "text": "findMatches(item)",
+          "type": "async"
+        },
+        {
+          "from": "MatchService",
+          "to": "Database",
+          "text": "read open lost reports"
+        },
+        {
+          "from": "Database",
+          "to": "MatchService",
+          "text": "reports",
+          "type": "return"
+        },
+        {
+          "fragment": "loop",
+          "branches": [
+            {
+              "guard": "for each matching report",
+              "messages": [
+                {
+                  "from": "MatchService",
+                  "to": "Notifier",
+                  "text": "send(owner, text)",
+                  "type": "async"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "title": "Layered architecture of the system",
+    "components": [
+      {
+        "id": "web",
+        "name": "Web Application",
+        "technology": "HTML, CSS, JavaScript",
+        "group": "Presentation layer",
+        "responsibility": "Shows pages, collects input and meets the accessibility target.",
+        "requirements": [
+          "FR-02",
+          "FR-03",
+          "FR-04",
+          "NFR-03"
+        ]
+      },
+      {
+        "id": "auth",
+        "name": "Access Control",
+        "technology": "OpenID Connect client",
+        "group": "Application layer",
+        "responsibility": "Opens sessions and checks the role on every request.",
+        "requirements": [
+          "FR-01",
+          "NFR-02"
+        ]
+      },
+      {
+        "id": "claims",
+        "name": "Claims Module",
+        "technology": "Application server",
+        "group": "Application layer",
+        "responsibility": "Applies the rules for claims, decisions and collection.",
+        "requirements": [
+          "FR-06",
+          "FR-07",
+          "FR-08"
+        ]
+      },
+      {
+        "id": "match",
+        "name": "Matching Module",
+        "technology": "Background worker",
+        "group": "Application layer",
+        "responsibility": "Finds matching reports, sends messages and deletes expired data.",
+        "requirements": [
+          "FR-05",
+          "NFR-05"
+        ]
+      },
+      {
+        "id": "db",
+        "name": "Database",
+        "kind": "database",
+        "technology": "Relational database",
+        "group": "Data layer",
+        "responsibility": "Stores all records; indexed for search.",
+        "requirements": [
+          "FR-04",
+          "NFR-01",
+          "NFR-04"
+        ]
+      },
+      {
+        "id": "sso",
+        "name": "University Sign-in",
+        "kind": "external",
+        "technology": "existing service",
+        "responsibility": "Confirms who a person is. Outside this project."
+      },
+      {
+        "id": "mail",
+        "name": "Email Service",
+        "kind": "external",
+        "technology": "existing service",
+        "responsibility": "Delivers messages. Outside this project."
+      }
+    ],
+    "links": [
+      {
+        "from": "web",
+        "to": "auth",
+        "label": "every request"
+      },
+      {
+        "from": "web",
+        "to": "claims"
+      },
+      {
+        "from": "web",
+        "to": "match",
+        "label": "new item"
+      },
+      {
+        "from": "auth",
+        "to": "sso",
+        "label": "confirm identity"
+      },
+      {
+        "from": "claims",
+        "to": "db"
+      },
+      {
+        "from": "auth",
+        "to": "db",
+        "label": "role"
+      },
+      {
+        "from": "match",
+        "to": "db"
+      },
+      {
+        "from": "match",
+        "to": "mail",
+        "label": "messages"
+      },
+      {
+        "from": "claims",
+        "to": "mail",
+        "label": "decisions"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "TC-01",
+      "title": "Sign-in is required",
+      "requirements": [
+        "FR-01"
+      ],
+      "steps": [
+        "Open the search page without a session.",
+        "Fail the university sign-in."
+      ],
+      "expected": "The search page is never shown and no session exists.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-02",
+      "title": "Lost report is checked and saved",
+      "requirements": [
+        "FR-02"
+      ],
+      "steps": [
+        "Submit a report with no date.",
+        "Add the date and submit again."
+      ],
+      "expected": "The first attempt names the date field; the second gives a reference number.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-03",
+      "title": "Found item is recorded safely",
+      "requirements": [
+        "FR-03"
+      ],
+      "steps": [
+        "Record an item as an officer.",
+        "Open the same item as a member."
+      ],
+      "expected": "The member sees the item but not its storage location or proof detail.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-04",
+      "title": "Filters are combined",
+      "requirements": [
+        "FR-04"
+      ],
+      "steps": [
+        "Store four items that differ in category and place.",
+        "Filter by one category and one place."
+      ],
+      "expected": "Only the item that meets both filters is listed.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-05",
+      "title": "Only open reports are matched",
+      "requirements": [
+        "FR-05"
+      ],
+      "steps": [
+        "Create one open and one closed report for a phone.",
+        "Record a found phone."
+      ],
+      "expected": "Exactly one email is queued, for the open report.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-06",
+      "title": "Two members claim one item",
+      "requirements": [
+        "FR-06"
+      ],
+      "steps": [
+        "Open the same item as two members.",
+        "Submit both claims at the same moment."
+      ],
+      "expected": "One claim is pending; the other member is told the item is under claim.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-07",
+      "title": "Rejection releases the item",
+      "requirements": [
+        "FR-07"
+      ],
+      "steps": [
+        "Reject a pending claim with a reason.",
+        "Search for the item as another member."
+      ],
+      "expected": "The reason is stored and emailed, and the item can be claimed again.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-08",
+      "title": "Collection closes the case",
+      "requirements": [
+        "FR-08"
+      ],
+      "steps": [
+        "Record collection of an approved item.",
+        "Search for it."
+      ],
+      "expected": "The item is not listed and its collection time is stored.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-09",
+      "title": "Search under load",
+      "requirements": [
+        "NFR-01"
+      ],
+      "steps": [
+        "Load 10,000 items.",
+        "Run 200 simulated members searching for 10 minutes."
+      ],
+      "expected": "The 95th percentile response time is 2 seconds or less.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-10",
+      "title": "Officer routes refuse members",
+      "requirements": [
+        "NFR-02"
+      ],
+      "steps": [
+        "List every officer route.",
+        "Request each one with a member account."
+      ],
+      "expected": "Every request is refused.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-11",
+      "title": "Accessibility of every page",
+      "requirements": [
+        "NFR-03"
+      ],
+      "steps": [
+        "Scan every page with an automated checker.",
+        "Complete each use case using only a keyboard."
+      ],
+      "expected": "No level AA failure is found.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-12",
+      "title": "Availability over one month",
+      "requirements": [
+        "NFR-04"
+      ],
+      "steps": [
+        "Request the home page once a minute, 08:00 to 20:00, for one month."
+      ],
+      "expected": "99.5% or more of the requests succeed.",
+      "status": "Planned"
+    },
+    {
+      "id": "TC-13",
+      "title": "Expired data is deleted",
+      "requirements": [
+        "NFR-05"
+      ],
+      "steps": [
+        "Close a report and a claim.",
+        "Move the test clock forward 91 days and run the deletion job."
+      ],
+      "expected": "No personal data from either record remains.",
+      "status": "Planned"
+    }
+  ],
+  "references": [
+    {
+      "key": "sommerville2016",
+      "short": "Sommerville",
+      "year": 2016,
+      "text": "I. Sommerville, *Software Engineering*, 10th ed. Pearson, 2016."
+    },
+    {
+      "key": "iso29148",
+      "short": "ISO/IEC/IEEE",
+      "year": 2018,
+      "text": "*Systems and software engineering: Life cycle processes: Requirements engineering*, ISO/IEC/IEEE 29148:2018."
+    },
+    {
+      "key": "iso25010",
+      "short": "ISO/IEC",
+      "year": 2023,
+      "text": "*Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model*, ISO/IEC 25010:2023."
+    },
+    {
+      "key": "uml251",
+      "short": "Object Management Group",
+      "year": 2017,
+      "text": "Object Management Group, *Unified Modeling Language*, version 2.5.1, 2017."
+    },
+    {
+      "key": "cockburn2001",
+      "short": "Cockburn",
+      "year": 2001,
+      "text": "A. Cockburn, *Writing Effective Use Cases*. Addison-Wesley, 2001."
+    },
+    {
+      "key": "wcag22",
+      "short": "W3C",
+      "year": 2023,
+      "text": "World Wide Web Consortium, *Web Content Accessibility Guidelines (WCAG) 2.2*, W3C Recommendation, 2023."
+    }
+  ]
+}

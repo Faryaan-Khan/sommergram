@@ -1,0 +1,9 @@
+{
+  "name": "sommergram",
+  "displayName": "Sommergram",
+  "version": "0.1.0",
+  "description": "Turns a project idea or codebase into a finished software engineering report: requirements, UML and ER diagrams, tests and traceability that agree, in Word.",
+  "author": { "name": "Faryaan-Khan", "url": "https://github.com/Faryaan-Khan" },
+  "license": "MIT",
+  "keywords": ["software-engineering", "requirements", "srs", "uml", "report", "final-year-project", "capstone", "traceability", "docx"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "sommergram",
+  "description": "Software engineering project reports with diagrams that agree.",
+  "owner": { "name": "Faryaan-Khan", "url": "https://github.com/Faryaan-Khan" },
+  "plugins": [
+    { "name": "sommergram", "description": "Requirements, UML and ER diagrams, tests and traceability in one finished Word report.", "source": "./", "category": "productivity" }
+  ]
+}

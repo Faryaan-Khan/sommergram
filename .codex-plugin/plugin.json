@@ -1,0 +1,37 @@
+{
+  "name": "sommergram",
+  "version": "0.1.0",
+  "description": "Turns a project idea or codebase into a finished software engineering report: requirements, UML and ER diagrams, tests and traceability that agree, in Word.",
+  "author": {
+    "name": "Faryaan-Khan",
+    "url": "https://github.com/Faryaan-Khan"
+  },
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "requirements",
+    "srs",
+    "uml",
+    "report",
+    "final-year-project",
+    "capstone",
+    "traceability",
+    "docx"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Sommergram",
+    "shortDescription": "Software engineering project reports",
+    "longDescription": "Writes requirements, UML and ER diagrams, tests and traceability that agree, and builds a finished Word report.",
+    "developerName": "Faryaan-Khan",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "defaultPrompt": [
+      "Write the project report for this code.",
+      "Turn my project idea into requirements and diagrams.",
+      "Check my report for gaps and contradictions."
+    ]
+  }
+}
