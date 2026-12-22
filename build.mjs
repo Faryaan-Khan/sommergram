@@ -11,7 +11,8 @@ const out = 'skills/project-report/scripts', vendor = join(out, 'vendor');
 mkdirSync(vendor, { recursive: true });
 await build({
   entryPoints: ['src/cli.mjs'], outfile: join(out, 'report.mjs'), bundle: true, platform: 'node', format: 'esm', target: 'node18', minify: true, define: { 'process.env.BUNDLED_VERSION': JSON.stringify(version) }, legalComments: 'none',
-  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  // Node 18 has no global crypto, which the diagram library needs.
+  banner: { js: "import { createRequire as __cr } from 'node:module'; import { webcrypto as __wc } from 'node:crypto'; globalThis.crypto ??= __wc; const require = __cr(import.meta.url);" },
 });
 copyFileSync(join(dirname(require.resolve('@resvg/resvg-wasm')), 'index_bg.wasm'), join(vendor, 'resvg.wasm'));
 for (const f of readdirSync('assets/fonts')) copyFileSync(join('assets/fonts', f), join(vendor, f));
