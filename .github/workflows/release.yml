@@ -1,4 +1,5 @@
-# Push a tag such as v0.2.0 to publish a release with that section of CHANGELOG.md.
+# Runs for a new tag such as v0.2.0, pushed with git or made on GitHub's "Draft a new release" page.
+# The notes come from that version's section of CHANGELOG.md.
 name: Release
 
 on:
@@ -39,4 +40,7 @@ jobs:
           cp examples/lost-and-found/build/report.docx "sommergram-sample-report.docx"
           (cd skills && zip -qr "../sommergram-skill-$TAG.zip" project-report)
       - name: Publish
-        run: gh release create "$TAG" --title "Sommergram $TAG" --notes-file notes.md --verify-tag sommergram-sample-report.docx "sommergram-skill-$TAG.zip"
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --notes ""
+          gh release upload "$TAG" --clobber sommergram-sample-report.docx "sommergram-skill-$TAG.zip"
+          gh release edit "$TAG" --title "Sommergram $TAG" --notes-file notes.md
