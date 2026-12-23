@@ -24,6 +24,7 @@
   },
   "repository": "github:Faryaan-Khan/sommergram",
   "files": [
-    "skills"
+    "skills",
+    "THIRD-PARTY.md"
   ]
 }

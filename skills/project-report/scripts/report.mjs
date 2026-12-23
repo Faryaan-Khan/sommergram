@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/*! The licences of the libraries in this file are in ../THIRD-PARTY-LICENSES.txt */
 import { createRequire as __cr } from 'node:module'; import { webcrypto as __wc } from 'node:crypto'; globalThis.crypto ??= __wc; const require = __cr(import.meta.url);
 import{resolve as RG}from"node:path";import{existsSync as Ap,mkdirSync as ad,readFileSync as IG,writeFileSync as _a}from"node:fs";import{dirname as np,join as x1}from"node:path";import{fileURLToPath as xG}from"node:url";import{existsSync as Qp}from"node:fs";import{join as _p}from"node:path";import{existsSync as $d,readFileSync as Qd,readdirSync as Rp}from"node:fs";import{join as Ei}from"node:path";var de="text",ur="need";var yA="number",Y1="flag",g1=["text"],lo="either",bi={from:de,to:de,text:de,type:de,fragment:de};bi.branches=[{guard:de,messages:[bi]}];var Kd={meta:{title:"id",subtitle:de,system:de,authors:[{name:ur,id:de}],institution:de,department:de,degree:de,module:de,supervisor:de,date:de},style:{font:de,size:yA,lineSpacing:yA,margins:{top:yA,bottom:yA,left:yA,right:yA},numberedHeadings:Y1,justify:Y1,citations:de},glossary:[{term:ur,definition:ur}],stakeholders:[{name:ur,interest:ur}],actors:[{name:"id",kind:de,description:de}],requirements:{functional:[{id:"id",title:ur,statement:"id",priority:de,source:de,acceptance:de}],nonFunctional:[{id:"id",category:de,statement:"id",metric:"id",target:"id",verification:de,priority:de}]},useCases:[{id:"id",name:ur,actors:g1,requirements:g1,trigger:lo,precondition:lo,main:g1,alternatives:[{at:yA,when:ur,steps:g1}],postcondition:lo,includes:g1,extends:g1}],activities:[{id:"id",title:ur,useCase:de,nodes:[{id:"id",type:de,text:de,lane:de}],flows:[{from:de,to:de,guard:de}]}],sequences:[{id:"id",title:ur,useCase:de,participants:[{name:ur,kind:de}],messages:[bi]}],architecture:{title:de,components:[{id:"id",name:ur,kind:de,technology:de,group:de,responsibility:de,requirements:g1}],links:[{from:de,to:de,label:de}]},classes:[{name:"id",stereotype:de,abstract:Y1,table:de,attributes:[{name:ur,type:de,visibility:de}],operations:[{name:ur,params:de,returns:de,visibility:de}]}],classRelations:[{from:de,to:de,type:de,fromMultiplicity:de,toMultiplicity:de,label:de,navigable:Y1}],tables:[{name:"id",joinTable:Y1,columns:[{name:ur,type:de,pk:Y1,fk:de,null:Y1,unique:Y1,description:de,relation:de}]}],views:[{id:"id",kind:de,title:ur,include:g1}],tests:[{id:"id",title:ur,requirements:g1,steps:g1,expected:"id",actual:de,date:de,status:de}],references:[{key:de,short:"id",year:de,text:"id"}]},co=e=>e!==null&&typeof e=="object"&&!Array.isArray(e),Rd=e=>JSON.stringify(co(e)?Object.fromEntries(Object.entries(e).slice(0,2).map(([t,r])=>[t,typeof r=="string"?"...":[]])):"...");function Xd(e){let t=[],r=(n,v,a)=>n==null?n:Array.isArray(v)?Array.isArray(n)?n.map((o,s)=>o===null?(t.push(`"${a}[${s}]" is empty.`),o):r(o,v[0],`${a}[${s}]`)):(t.push(`"${a}" must be a list, such as [${Rd(v[0])}].`),n):co(v)?co(n)?{...n,...Object.fromEntries(Object.keys(v).filter(o=>o in n).map(o=>[o,r(n[o],v[o],a?`${a}.${o}`:o)]))}:(t.push(`"${a}" must be an object, such as ${Rd(v)}.`),n):v===yA?(typeof n!="number"&&t.push(`"${a}" must be a number, without quotes.`),n):v===Y1?(typeof n!="boolean"&&t.push(`"${a}" must be true or false, without quotes.`),n):v===lo&&Array.isArray(n)?r(n,g1,a):typeof n=="number"?String(n):(typeof n!="string"&&t.push(a.endsWith(".fk")?`"${a}" must name the column it points to, in the form "table.column".`:`"${a}" must be text.`),n);return{model:co(e)?r(e,Kd,""):(t.push("It must be an object, starting with {."),{}),wrong:t}}function uo(e){let t=[],r=(A,n,v,a)=>{if(!(A==null||typeof n=="string")){if(Array.isArray(n)){A.forEach((o,s)=>r(o,n[0],`${v}[${s}]`,o?.id||o?.name||a));return}for(let[o,s]of Object.entries(n))(s===ur||s==="id")&&!String(A[o]??"").trim()?t.push({where:a,at:v?`${v}.${o}`:o,field:o,reported:s==="id",fill:()=>{A[o]=`[TODO: ${o}]`}}):r(A[o],s,v?`${v}.${o}`:o,a)}};for(let[A,n]of Object.entries(Kd))r(A==="requirements"?{functional:e.functional,nonFunctional:e.nonFunctional}:e[A],n,A,A);return t}var Kp=["glossary","stakeholders","actors","useCases","classes","classRelations","tables","activities","sequences","tests","references","views"],Ut=class extends Error{};function kv(e){let t=Ei(e,"model.json");if(!$d(t))throw new Ut(`No model.json in ${e}. Run "init ${e}" first.`);let r;try{r=JSON.parse(Qd(t,"utf8").replace(/^\uFEFF/,""))}catch(v){throw new Ut(`model.json is not valid JSON: ${v.message}`)}let A=Ei(e,"chapters"),n=$d(A)?Rp(A).filter(v=>v.endsWith(".md")).sort().map(v=>({name:v,text:Qd(Ei(A,v),"utf8").replace(/\r\n/g,`
 `)})):[];return{dir:e,model:Xp(r),chapters:n}}function Xp(e){let{model:t,wrong:r}=Xd(e);if(r.length)throw new Ut(`model.json has ${r.length===1?"a value":`${r.length} values`} of the wrong kind:
@@ -7887,3 +7888,42 @@ Not built: ${fn(r.errors,"error")}. Fix them, or build a draft to see the report
 `,cp={init:[],check:["--json"],diagrams:[],build:["--draft"]};async function KG([e,t,...r]){if(!e||["help","--help","-h"].includes(e))return void console.log(dp);if(e==="--version")return void console.log(sd);if(e==="mcp")return lp(sd);if(!cp[e])throw new Ut(`Unknown command "${e}".
 
 ${dp}`);if(!t||t.startsWith("--"))throw new Ut(`Say which folder, for example: ${e} report`);let A=r.find(v=>!cp[e].includes(v));if(A)throw new Ut(`"${e}" has no option "${A}".`);let n=RG(t);if(e==="init"&&console.log(d1.init(n)),e==="check"){let{text:v,...a}=d1.check(n);console.log(r.length?JSON.stringify(a,null,2):v),process.exitCode=a.errors?1:0}if(e==="diagrams")for(let v of d1.diagramKeys(n))console.log((await d1.draw(n,v)).path);if(e==="build"){let v=await d1.build(n,r.includes("--draft"));console.log(v.text),process.exitCode=v.ok?0:1}}KG(process.argv.slice(2)).catch(e=>{console.error(e instanceof Ut?e.message:e.stack),process.exitCode=1});
+/*! Bundled license information:
+
+docx/dist/index.mjs:
+  (**
+  * @license MIT
+  * Adapted from stream-browserify 3.0.0's base Stream and pipe implementation (MIT).
+  * Copyright Joyent, Inc. and other Node contributors.
+  * Copyright (c) James Halliday
+  *
+  * Permission is hereby granted, free of charge, to any person obtaining a
+  * copy of this software and associated documentation files (the
+  * "Software"), to deal in the Software without restriction, including
+  * without limitation the rights to use, copy, modify, merge, publish,
+  * distribute, sublicense, and/or sell copies of the Software, and to permit
+  * persons to whom the Software is furnished to do so, subject to the
+  * following conditions:
+  *
+  * The above copyright notice and this permission notice shall be included
+  * in all copies or substantial portions of the Software.
+  *
+  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  * OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+  * NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+  * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+  * USE OR OTHER DEALINGS IN THE SOFTWARE.
+  *)
+
+@viz-js/viz/dist/viz.js:
+  (*!
+  Viz.js 3.32.0
+  Copyright (c) Michael Daines
+  
+  This distribution contains other software in object code form:
+  Graphviz https://www.graphviz.org
+  Expat https://libexpat.github.io
+  *)
+*/

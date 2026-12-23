@@ -171,3 +171,14 @@ test('every manifest carries the same name and version', () => {
   for (const f of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'gemini-extension.json']) assert.deepEqual([f, read(f).name, read(f).version], [f, name, version]);
   assert.equal(read('.claude-plugin/marketplace.json').plugins[0].name, name);
 });
+
+test('every copy of the skill carries the licences of what is inside it', () => {
+  const skill = 'skills/project-report', all = readFileSync(join(skill, 'THIRD-PARTY-LICENSES.txt'), 'utf8'), table = readFileSync('THIRD-PARTY.md', 'utf8');
+  assert.equal(readFileSync(join(skill, 'LICENSE'), 'utf8'), readFileSync('LICENSE', 'utf8'));
+  for (const words of ['Eclipse Public License - v 2.0', 'Mozilla Public License Version 2.0', 'SIL OPEN FONT LICENSE', 'fflate', 'nanoid', 'Graphviz', 'Expat', 'tiny-skia', 'rustybuzz']) assert.ok(all.includes(words), words);
+  const { devDependencies: used } = JSON.parse(readFileSync('package.json', 'utf8'));
+  for (const name of ['docx', '@viz-js/viz', '@resvg/resvg-wasm']) assert.ok(table.split('\n').some((l) => l.includes(name) && l.includes(`| ${used[name]} |`)), `THIRD-PARTY.md has another version of ${name}`);
+  assert.match(all, new RegExp(`Viz\\.js ${used['@viz-js/viz']} `));
+  assert.match(all, new RegExp(`resvg-js ${used['@resvg/resvg-wasm']} `));
+  assert.match(readFileSync(CLI, 'utf8'), /THIRD-PARTY-LICENSES\.txt[\s\S]*stream-browserify/);
+});
