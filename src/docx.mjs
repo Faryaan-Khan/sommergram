@@ -83,12 +83,12 @@ export async function buildDocx(project, { draft = false } = {}) {
   const useCaseTable = (u) => facts([
     ['ID and name', `**${u.id}** ${u.name}`], ['Actors', u.actors.join(', ')], ['Requirements', u.requirements.join(', ')], ['Trigger', u.trigger],
     ['Preconditions', u.precondition], ['Main scenario', u.main.map((s, i) => `${i + 1}. ${s}`)],
-    ['Alternatives', u.alternatives.flatMap((a, i) => { const tag = `${a.at}${String.fromCharCode(97 + u.alternatives.slice(0, i).filter((x) => x.at === a.at).length)}`; return [`${tag}. ${a.when}:`, ...(a.steps ?? []).map((s, j) => `${tag}${j + 1}. ${s}`)]; })],
+    ['Alternatives', u.alternatives.flatMap((a, i) => { const tag = `${a.at ?? '?'}${String.fromCharCode(97 + u.alternatives.slice(0, i).filter((x) => x.at === a.at).length)}`; return [`${tag}. ${a.when}:`, ...(a.steps ?? []).map((s, j) => `${tag}${j + 1}. ${s}`)]; })],
     ['Postconditions', u.postcondition], ['Includes', u.includes.map(name).join(', ')], ['Extends', u.extends.map(name).join(', ')],
   ]);
   const tableDefs = {
     functional: ['Functional requirements', () => grid(['ID', 'Requirement', 'Priority', 'Source'], m.functional.map((r) => [r.id, [`**${r.title}.** ${r.statement}`, ...(r.acceptance ? [`*Accepted when:* ${r.acceptance}`] : [])], r.priority, r.source ?? '']), [9, 58, 12, 17])],
-    'non-functional': ['Non-functional requirements', () => grid(['ID', 'Requirement', 'Measure and target', 'Verified by', 'Priority'], m.nonFunctional.map((r) => [r.id, [`**${r.category}.** ${r.statement}`], [`${r.metric}:`, `**${r.target}**`], r.verification ?? '', r.priority]), [11, 38, 24, 22, 12])],
+    'non-functional': ['Non-functional requirements', () => grid(['ID', 'Requirement', 'Measure and target', 'Verified by', 'Priority'], m.nonFunctional.map((r) => [r.id, [`${r.category ? `**${r.category}.** ` : ''}${r.statement}`], [`${r.metric}:`, `**${r.target}**`], r.verification ?? '', r.priority]), [11, 38, 24, 22, 12])],
     stakeholders: ['Stakeholders', () => grid(['Stakeholder', 'Interest in the system'], m.stakeholders.map((s) => [s.name, s.interest]), [28, 72])],
     actors: ['Actors', () => grid(['Actor', 'Type', 'Description'], m.actors.map((a) => [a.name, a.kind ?? 'primary', a.description ?? '']), [22, 15, 63])],
     components: ['Components and the requirements they deliver', () => grid(['Component', 'Technology', 'Responsibility', 'Requirements'], m.architecture.components.map((c) => [c.name, c.technology ?? '', c.responsibility ?? '', c.requirements.join(', ')]), [20, 18, 38, 24])],

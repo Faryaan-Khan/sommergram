@@ -3,12 +3,17 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { diagramKeys, flatMessages, requirements, TABLE_KEYS } from './model.mjs';
+import { gaps } from './shape.mjs';
+import { countClaims, NUMBER } from './counts.mjs';
 import { blockTexts, parseBlocks, parseInline } from './markdown.mjs';
 
 const VAGUE = ['user-friendly', 'user friendly', 'easy to use', 'easily', 'intuitive', 'fast', 'quick', 'quickly', 'efficient', 'efficiently',
   'robust', 'flexible', 'seamless', 'seamlessly', 'modern', 'state-of-the-art', 'adequate', 'appropriate', 'as needed', 'if possible', 'as possible',
   'etc', 'and so on', 'several', 'various', 'reasonable', 'minimal', 'high performance', 'highly', 'optimal', 'simple', 'good', 'better', 'best'];
 const VAGUE_RE = new RegExp(`(?<![\\w-])(${VAGUE.map((w) => w.replace(/[-]/g, '\\-')).join('|')})(?![\\w-])`, 'i');
+// A target needs a number, or an absolute such as "all pages" that no vague word undoes.
+const ABSOLUTE = /\b(?:zero|none|no|never|all|every|each|always|both)\b/i;
+const measurable = (t) => /\d/.test(t) || new RegExp(`\\b(?:${NUMBER})\\b`, 'i').test(t) || (ABSOLUTE.test(t) && !VAGUE_RE.test(t));
 const ID = { functional: /^FR-\d{2,}$/, nonFunctional: /^NFR-\d{2,}$/, useCases: /^UC-\d{2,}$/, activities: /^AD-\d{2,}$/, sequences: /^SD-\d{2,}$/, tests: /^TC-\d{2,}$/, views: /^VW-\d{2,}$/ };
 const PRIORITY = ['Must', 'Should', 'Could', "Won't"];
 const STATUS = ['Planned', 'Pass', 'Fail', 'Blocked'];
@@ -23,6 +28,8 @@ export function check({ dir, model: m, chapters }) {
   if (!m.meta.title) error('META', 'meta', 'The report has no title.', 'Set meta.title.');
   if (!m.meta.authors?.length) error('META', 'meta', 'The report has no author.', 'Set meta.authors.');
   for (const k of ['institution', 'supervisor', 'date']) if (!m.meta[k]) warn('META', 'meta', `The cover has no ${k}.`, `Set meta.${k}, or ignore this if your template does not need it.`);
+
+  for (const g of gaps(m)) if (!g.reported) error('MISSING', g.where, `"${g.at}" is empty.`, 'Fill it in, because the report prints it.');
 
   const ids = new Map();
   for (const [list, re] of Object.entries(ID)) {
@@ -61,7 +68,7 @@ export function check({ dir, model: m, chapters }) {
   for (const r of m.nonFunctional) {
     if (!r.category) warn('NFR', r.id, 'Has no quality category.', 'Name one, such as Performance efficiency or Security.');
     if (!r.metric || !r.target) error('NFR-METRIC', r.id, 'Has no measurable target.', 'Give a metric (what is measured) and a target (the value that passes).');
-    else if (!/\d|zero|none|all|every|no /i.test(r.target)) warn('NFR-METRIC', r.id, `The target "${r.target}" has no value to compare against.`, 'State a number or an absolute, such as "all pages".');
+    else if (!measurable(r.target)) warn('NFR-METRIC', r.id, `The target "${r.target}" has no value to compare against.`, 'State a number or an absolute, such as "all pages".');
     if (!r.verification) warn('NFR', r.id, 'Does not say how it will be verified.', 'Name the test, inspection or analysis.');
   }
 
@@ -209,6 +216,9 @@ export function check({ dir, model: m, chapters }) {
           if (run.todo) error('TODO', where, `Unfinished: ${run.text}`, 'Fill it in with real information from the author.');
         }
         for (const id of text.match(/\b(?:NFR|FR|UC|TC|AD|SD)-\d{2,}\b/g) ?? []) if (!ids.has(id)) error('LINK', where, `Mentions ${id}, which does not exist.`, 'Correct the ID.');
+      }
+      if (['para', 'quote', 'list'].includes(b.t)) for (const text of blockTexts(b)) {
+        for (const c of countClaims(text, m)) warn('COUNT', where, `Says "${c.said}", but the model has ${c.actual}.`, 'Correct the number, or ignore this if you mean only some of them.');
       }
       prev = b;
     }

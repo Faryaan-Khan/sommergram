@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { gaps, shape } from './shape.mjs';
 
 const LISTS = ['glossary', 'stakeholders', 'actors', 'useCases', 'classes', 'classRelations', 'tables',
   'activities', 'sequences', 'tests', 'references', 'views'];
@@ -23,7 +24,9 @@ export function loadProject(dir) {
   return { dir, model: normalise(raw), chapters };
 }
 
-export function normalise(raw) {
+export function normalise(input) {
+  const { model: raw, wrong } = shape(input);
+  if (wrong.length) throw new ModelError(`model.json has ${wrong.length === 1 ? 'a value' : `${wrong.length} values`} of the wrong kind:\n${wrong.slice(0, 20).map((w) => `  ${w}`).join('\n')}${wrong.length > 20 ? '\n  ...' : ''}`);
   const m = { ...raw, meta: raw.meta ?? {}, style: raw.style ?? {} };
   for (const k of LISTS) m[k] = asList(raw, k);
   m.functional = asList(raw.requirements ?? {}, 'functional');
@@ -44,8 +47,14 @@ export function normalise(raw) {
 function asList(obj, key) {
   const v = obj[key];
   if (v === undefined || v === null) return [];
-  if (!Array.isArray(v)) throw new ModelError(`"${key}" in model.json must be a list.`);
   return v;
+}
+
+// Puts a visible [TODO] where required text is missing. Only drafts and single diagrams need it,
+// because the checker stops a final build that has gaps.
+export function markGaps(m) {
+  for (const g of gaps(m)) g.fill();
+  return m;
 }
 
 // Every message in a sequence, including those nested in alt/opt/loop fragments.

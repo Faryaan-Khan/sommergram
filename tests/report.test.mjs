@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { check } from '../src/check.mjs';
+import { countClaims } from '../src/counts.mjs';
 import { loadProject, normalise } from '../src/model.mjs';
 import { parseBlocks, parseInline } from '../src/markdown.mjs';
 
@@ -25,6 +26,8 @@ test('the sample report has no errors or warnings', () => {
 });
 
 const errors = {
+  'a use case alternative with no condition': [(m) => { delete m.useCases[1].alternatives[0].when; }, 'MISSING'],
+  'a requirement with no title': [(m) => { m.requirements.functional[0].title = ' '; }, 'MISSING'],
   'a requirement no test covers': [(m) => { m.tests = m.tests.filter((t) => t.id !== 'TC-04'); m.x = 1; }, 'TRACE-TEST'],
   'a functional requirement no use case covers': [(m) => { m.useCases[2].requirements = []; }, 'TRACE-UC'],
   'a non-functional requirement with no target': [(m) => { delete m.requirements.nonFunctional[0].target; }, 'NFR-METRIC'],
@@ -50,6 +53,42 @@ for (const [name, [change, code]] of Object.entries(errors)) test(`finds ${name}
 test('warns about words that cannot be tested', () => assert.ok(broken((m) => { m.requirements.functional[0].statement = 'The system shall be user-friendly.'; }, 'warning').includes('REQ-VAGUE')));
 test('does not flag vague words inside longer words', () => assert.ok(!broken((m) => { m.requirements.functional[0].statement = 'The system shall reject a goodwill breakfast order.'; }, 'warning').includes('REQ-VAGUE')));
 test('a well-formed Won\'t requirement needs no test', () => assert.deepEqual(broken((m) => { m.requirements.functional.push({ id: 'FR-09', title: 'Chat', statement: 'The system shall offer chat.', priority: "Won't" }); }), []));
+
+const targetFlagged = (target) => broken((m) => { m.requirements.nonFunctional[0].target = target; }, 'warning').includes('NFR-METRIC');
+test('a target needs a number or an absolute that no vague word undoes', () => {
+  for (const t of ['every page loads fast', 'all users find it easy to use', 'no good reason to wait', 'small', 'usually another try']) assert.ok(targetFlagged(t), t);
+  for (const t of ['every page', 'all pages', 'no failures', 'zero', 'two seconds or less', '99.5% or more', 'every page loads fast, within 2 s']) assert.ok(!targetFlagged(t), t);
+});
+
+test('compares totals in the text with the model', () => {
+  const m = normalise(example().raw), said = (t) => countClaims(t, m).map((c) => c.said);
+  // The sample has 8 functional and 5 non-functional requirements, 7 use cases, 13 test cases.
+  assert.deepEqual(said('It has twelve functional requirements.'), ['twelve functional requirements']);
+  assert.deepEqual(said('Twelve functional and **six** non-functional requirements'), ['Twelve functional requirements', 'six non-functional requirements']);
+  assert.deepEqual(said('There are 14 requirements, 9 use cases and twenty-one test cases.'), ['14 requirements', '9 use cases', 'twenty-one test cases']);
+  for (const t of ['eight functional and five non-functional requirements', '13 requirements and seven use cases', 'thirteen test cases', 'The first two use cases', 'two of the use cases', 'these three requirements',
+    'at least two requirements', 'Table 4 requirements', 'one use case', 'FR-02 requirements', 'IEEE 29148 requirements', 'three quality requirements']) assert.deepEqual(said(t), [], t);
+});
+
+test('a value of the wrong kind is explained, not a crash', () => {
+  const cases = [[(m) => { m.meta.authors = 'Ann Lee'; }, /"meta\.authors" must be a list/], [(m) => { m.tables[1].columns[1].fk = true; }, /"table\.column"/], [(m) => { m.classes[0].operations = ['approve()']; }, /"classes\[0\]\.operations\[0\]" must be an object/],
+    [(m) => { m.tests = ['x']; }, /"tests\[0\]" must be an object/], [(m) => { m.style.size = '12'; }, /"style\.size" must be a number/], [(m) => { m.useCases[0].alternatives[0].steps = 'x'; }, /steps" must be a list/], [(m) => { m.meta.degree = true; }, /"meta\.degree" must be text/]];
+  for (const [change, words] of cases) assert.throws(() => broken(change), words);
+  assert.deepEqual(broken((m) => { m.meta.date = 2026; m.tests[0].expected = 5; }), []);
+});
+
+test('a draft shows missing text as unfinished', async () => {
+  const dir = join(temp(), 'r'), { raw } = example();
+  delete raw.useCases[1].alternatives[0].when; delete raw.sequences[0].participants; raw.sequences[1] = { ...raw.sequences[1], participants: [], messages: [] }; delete raw.activities[0].title; delete raw.tables[1].columns[2].name; delete raw.references[0].text; delete raw.requirements.nonFunctional[0].category; delete raw.classes[0].operations[0].name;
+  cpSync(join(EXAMPLE, 'chapters'), join(dir, 'chapters'), { recursive: true });
+  writeFileSync(join(dir, 'model.json'), JSON.stringify(raw));
+  assert.equal(run('build', dir).status, 1);
+  const r = run('build', dir, '--draft');
+  assert.equal(r.status, 0, r.stderr);
+  const xml = await (await JSZip.loadAsync(readFileSync(join(dir, 'build', 'report-draft.docx')))).file('word/document.xml').async('string');
+  assert.doesNotMatch(xml, /undefined|\[object/);
+  assert.match(xml, /\[TODO: when\]/);
+});
 
 test('markdown: markers, tables, lists and inline styles', () => {
   const b = parseBlocks('# A {-}\n\ntext\nmore\n\n{{image:a b.png|Home, page}}\n\n| x | y |\n|---|---|\n| 1 | a \\| b |\nTable: T\n\n1. one\n   two\n  - in\n');

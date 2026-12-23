@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { check } from './check.mjs';
 import { buildDocx } from './docx.mjs';
 import { drawDiagram } from './diagrams/index.mjs';
-import { diagramKeys, loadProject, ModelError } from './model.mjs';
+import { diagramKeys, loadProject, markGaps, ModelError } from './model.mjs';
 import { runtime } from './runtime.mjs';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -31,7 +31,7 @@ export const actions = {
   async draw(dir, key) {
     const { model } = loadProject(dir);
     if (!diagramKeys(model).has(key)) throw new ModelError(`There is no diagram "${key}". Available: ${[...diagramKeys(model).keys()].join(', ') || 'none yet'}.`);
-    const d = await drawDiagram(model, key), png = (await runtime()).toPng(d.svg, d.width * 2), out = join(dir, 'build', 'diagrams');
+    const d = await drawDiagram(markGaps(model), key), png = (await runtime()).toPng(d.svg, d.width * 2), out = join(dir, 'build', 'diagrams');
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, `${key}.svg`), d.svg);
     writeFileSync(join(out, `${key}.png`), png);
@@ -41,7 +41,9 @@ export const actions = {
   async build(dir, draft) {
     const c = this.check(dir);
     if (c.errors && !draft) return { ok: false, text: `${c.findings.filter((f) => f.severity === 'error').map(line).join('\n')}\n\nNot built: ${count(c.errors, 'error')}. Fix them, or build a draft to see the report as it stands.` };
-    const r = await buildDocx(loadProject(dir), { draft });
+    const project = loadProject(dir);
+    markGaps(project.model);
+    const r = await buildDocx(project, { draft });
     const out = join(dir, 'build', draft ? 'report-draft.docx' : 'report.docx');
     mkdirSync(dirname(out), { recursive: true });
     try { writeFileSync(out, r.buffer); } catch (e) {

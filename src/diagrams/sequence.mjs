@@ -8,7 +8,9 @@ const SIZE = 10, HEAD_H = 58, MARGIN = 14, MIN_GAP = 104;
 
 export async function sequence(s) {
   const { font } = await runtime();
-  const parts = s.participants.map((p) => ({ ...p, lines: font.wrap(p.name, 10.5, 104) }));
+  // A draft can be drawn before every participant is listed. The checker reports the missing ones.
+  const listed = s.participants.length ? s.participants : [...new Set([...flatMessages(s.messages)].flatMap((m) => [m.from, m.to]).filter(Boolean))].map((name) => ({ name }));
+  const parts = (listed.length ? listed : [{ name: '[TODO: participants]' }]).map((p) => ({ ...p, lines: font.wrap(p.name, 10.5, 104) }));
   const index = new Map(parts.map((p, i) => [p.name, i]));
   for (const p of parts) p.w = Math.max(58, ...p.lines.map((l) => font.width(l, 10.5))) + 18;
 

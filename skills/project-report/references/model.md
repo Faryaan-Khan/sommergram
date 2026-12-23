@@ -1,6 +1,6 @@
 # The model file
 
-`model.json` holds every fact that appears in more than one place. Lists may be empty. Names link things together, so spell them the same everywhere.
+`model.json` holds every fact that appears in more than one place. Lists may be empty. Names link things together, so spell them the same everywhere. Lists stay lists even with one entry, and operations, attributes, columns and alternatives are objects, never plain text. Every title, name and definition that the report prints is required.
 
 ## Cover and style
 
