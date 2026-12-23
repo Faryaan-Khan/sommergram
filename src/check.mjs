@@ -19,6 +19,17 @@ const PRIORITY = ['Must', 'Should', 'Could', "Won't"];
 const STATUS = ['Planned', 'Pass', 'Fail', 'Blocked'];
 const RELATIONS = ['association', 'aggregation', 'composition', 'inheritance', 'realization', 'dependency'];
 
+// Every text in the model, with the ID or name of the entry that holds it.
+function* modelTexts(value, path = '') {
+  if (typeof value === 'string') yield [path, value];
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) {
+    if (!path && k === 'requirements') continue; // the two lists inside it are also m.functional and m.nonFunctional
+    const called = [v?.id, v?.name, v?.term].find((x) => x && !/\[TODO\b/.test(x));
+    const name = Array.isArray(value) ? called ?? `${path}[${k}]` : path ? `${path}.${k}` : k;
+    yield* modelTexts(v, String(name));
+  }
+}
+
 export function check({ dir, model: m, chapters }) {
   const found = [];
   const error = (code, where, message, fix) => found.push({ severity: 'error', code, where, message, fix });
@@ -222,6 +233,12 @@ export function check({ dir, model: m, chapters }) {
       }
       prev = b;
     }
+  }
+  for (const [where, text] of modelTexts(m)) {
+    for (const run of parseInline(text)) if (run.todo) error('TODO', where, `Unfinished: ${run.text}`, 'Fill it in with real information from the author.');
+  }
+  if (!m.references.length) {
+    for (const ch of chapters) for (const b of parseBlocks(ch.text)) if (b.t === 'references') warn('CITE', `${ch.name}:${b.line}`, 'The reference list is empty.', 'Add the sources that were used, or remove this chapter.');
   }
   const imageKeys = new Set(chapters.flatMap((c) => parseBlocks(c.text)).filter((b) => b.t === 'image').map((b) => b.key));
   const mentioned = new Set();

@@ -26,6 +26,8 @@ test('the sample report has no errors or warnings', () => {
 });
 
 const errors = {
+  'a cover that still has a TODO': [(m) => { m.meta.authors[0].name = '[TODO: author name]'; }, 'TODO'],
+  'a table entry that still has a TODO': [(m) => { m.requirements.functional[0].acceptance = 'Shown in [TODO: how long]'; }, 'TODO'],
   'a use case alternative with no condition': [(m) => { delete m.useCases[1].alternatives[0].when; }, 'MISSING'],
   'a requirement with no title': [(m) => { m.requirements.functional[0].title = ' '; }, 'MISSING'],
   'a requirement no test covers': [(m) => { m.tests = m.tests.filter((t) => t.id !== 'TC-04'); m.x = 1; }, 'TRACE-TEST'],
@@ -132,6 +134,12 @@ test('a draft builds from the untouched sample with a gap in it', () => {
   assert.equal(run('build', dir).status, 1);
   assert.equal(run('build', dir, '--draft').status, 0);
   assert.ok(existsSync(join(dir, 'build', 'report-draft.docx')));
+});
+
+test('warns about a reference list with nothing in it', () => {
+  const p = example(); p.raw.references = [];
+  const chapters = p.chapters.map((c) => ({ ...c, text: c.text.replace(/\[@[^\]]+\]/g, '') }));
+  assert.deepEqual(check({ dir: EXAMPLE, model: normalise(p.raw), chapters }).map((f) => [f.severity, f.code]), [['warning', 'CITE']]);
 });
 
 test('explains bad input in plain words', () => {

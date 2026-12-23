@@ -8,9 +8,11 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 - A warning when a total in the text, such as "twelve functional requirements", differs from the model.
 - An error for missing text that the report would print, such as the condition of an alternative. A draft shows it as unfinished.
+- A warning when the report has a reference list with nothing in it.
 
 ### Fixed
 
+- `[TODO: ...]` in `model.json`, for example in the author's name, did not block the final build and was not highlighted on the cover.
 - A vague target such as "every page loads fast" was accepted because it contains "every", and "small" because it contains "all".
 - A value of the wrong kind in `model.json`, such as a name where a list belongs, crashed the tool or left blanks. It is now explained in words.
 

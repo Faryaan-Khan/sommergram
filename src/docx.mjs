@@ -223,7 +223,7 @@ export async function buildDocx(project, { draft = false } = {}) {
 }
 
 function cover(m, st, draft) {
-  const line = (text, o = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: o.after ?? 100, before: o.before ?? 0, line: 288, lineRule: 'auto' }, children: [new TextRun({ text, size: (o.size ?? st.size) * 2, bold: o.bold })] });
+  const line = (text, o = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: o.after ?? 100, before: o.before ?? 0, line: 288, lineRule: 'auto' }, children: [new TextRun({ text, size: (o.size ?? st.size) * 2, bold: o.bold, ...(/\[TODO\b/.test(text) ? { highlight: 'yellow' } : {}) })] });
   const x = m.meta, out = [new Paragraph({ spacing: { before: 1500, after: 0 }, children: [] })];
   if (draft) out.push(line('DRAFT – NOT READY TO SUBMIT', { bold: true, after: 400 }));
   if (x.institution) out.push(line(x.institution, { size: st.size + 3, bold: true }));
